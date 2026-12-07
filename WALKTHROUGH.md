@@ -1,6 +1,6 @@
 # Loom walkthrough
 
-Aim for six to seven minutes. Record the hosted app in a desktop browser, then switch to the code editor for the implementation. Set Loom's recording area to a window or full screen so it captures both apps, and use your microphone. Close tabs and files that contain credentials. The camera is optional.
+Aim for six to seven minutes. Record the hosted app in a desktop browser, then switch to the code editor for the implementation. Choose Full screen in Loom if you're switching to a separate code editor. If you open the GitHub source in the same Chrome window, you can record that window. Turn on your microphone. Close tabs and files that contain credentials. The camera is optional.
 
 ## 0:00–0:40 · Introduce the planner
 

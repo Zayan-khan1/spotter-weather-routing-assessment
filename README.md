@@ -46,7 +46,7 @@ The response includes each route's road geometry, checkpoint ETAs, weather and r
 
 ## Design decisions and limits
 
-- The form collects cargo load weight, so it affects the supplied crosswind rules. The routing engine's truck profile uses its own vehicle defaults because the assessment provides no tare weight, measurements, axle loading, or hazmat details.
+- The form collects cargo load weight, so it affects the supplied wind rules. The routing engine's truck profile uses its own vehicle defaults because the assessment provides no tare weight, measurements, axle loading, or hazmat details.
 - The app accepts departures within the supplied seven-day forecast. Any checkpoint beyond the available weather horizon is shown as Unknown. The corridor slider has a separate 48-hour window.
 - Route and weather caching reduce repeat provider requests. Geocoding is cached for one day, route geometry for up to 15 minutes, and weather for 10 minutes. Tile images are handled by the browser. The forecast cache is per worker, so the demo uses a single threaded Gunicorn worker.
 - Public routing, geocoding, and tile services are best effort. A short trip, island, or single road may have fewer than three distinct routes. This is a planning aid. Use truck-specific road restrictions, advisories, and closure notices for operational decisions.

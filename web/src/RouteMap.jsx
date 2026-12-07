@@ -1,11 +1,10 @@
 import React, { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import 'leaflet.heat';
+import CorridorHeat from './CorridorHeat';
 import { RISK_COLORS, RISK_LABELS, UNKNOWN_COLOR, formatTime, miles } from './format';
 
-const INITIAL = [39.6, -96.1];
-const RISK_WEIGHT = [.12, .35, .57, .78, 1];
+const INITIAL = [41.4, -85.5];
 const latLng = ([lon, lat]) => [lat, lon];
 
 function endpoint(point, label) {
@@ -18,7 +17,13 @@ function endpoint(point, label) {
 }
 
 function routeBounds(plan) {
-  return L.latLngBounds(plan.routes.flatMap(route => route.checkpoints.map(p => latLng(p.coordinates))));
+  const bounds = L.latLngBounds();
+  for (const route of plan.routes) {
+    for (const segment of route.segments) {
+      for (const coordinate of segment.geometry) bounds.extend(latLng(coordinate));
+    }
+  }
+  return bounds;
 }
 
 export default function RouteMap({ plan, selected, hour, heatOn, activePoint, onSelectRoute, onSelectPoint }) {
@@ -28,7 +33,7 @@ export default function RouteMap({ plan, selected, hour, heatOn, activePoint, on
   callbacks.current = { onSelectPoint, onSelectRoute };
 
   useEffect(() => {
-    const map = L.map(element.current, { preferCanvas: true, zoomControl: false, minZoom: 2 }).setView(INITIAL, 4);
+    const map = L.map(element.current, { preferCanvas: true, zoomControl: false, minZoom: 2 }).setView(INITIAL, 6);
     L.tileLayer(import.meta.env.VITE_MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       maxZoom: 19,
@@ -37,10 +42,7 @@ export default function RouteMap({ plan, selected, hour, heatOn, activePoint, on
     map.createPane('forecastPane');
     map.getPane('forecastPane').style.zIndex = 350;
     map.getPane('forecastPane').style.pointerEvents = 'none';
-    const heat = L.heatLayer([], {
-      pane: 'forecastPane', radius: 30, blur: 24, minOpacity: .15, max: 1, maxZoom: 6,
-      gradient: { .12: '#6edbb1', .35: '#f0cd53', .58: '#f9924c', .8: '#ee5867', 1: '#a855f7' },
-    }).addTo(map);
+    const heat = new CorridorHeat().addTo(map);
     const routes = L.layerGroup().addTo(map);
     const points = L.layerGroup().addTo(map);
     const ends = L.layerGroup().addTo(map);
@@ -55,7 +57,7 @@ export default function RouteMap({ plan, selected, hour, heatOn, activePoint, on
     const {map, ends} = state.current;
     ends.clearLayers().addLayer(endpoint(plan.origin, 'A')).addLayer(endpoint(plan.destination, 'B'));
     const bounds = routeBounds(plan);
-    if (bounds.isValid()) map.fitBounds(bounds, { padding: [55,58], maxZoom: 12 });
+    if (bounds.isValid()) map.fitBounds(bounds, { padding: [52,53], maxZoom: 12, animate: false });
   }, [plan]);
 
   useEffect(() => {
@@ -97,9 +99,9 @@ export default function RouteMap({ plan, selected, hour, heatOn, activePoint, on
     const heat = state.current.heat;
     const samples = heatOn && plan ? plan.forecast.points.flatMap(point => {
       const level = point.levels[hour];
-      return level === null ? [] : [[...latLng(point.coordinates), RISK_WEIGHT[level]]];
+      return level === null ? [] : [[latLng(point.coordinates), level]];
     }) : [];
-    heat.setLatLngs(samples);
+    heat.setSamples(samples.sort((a,b) => a[1]-b[1]));
   }, [plan, hour, heatOn]);
 
   useEffect(() => {
@@ -113,7 +115,14 @@ export default function RouteMap({ plan, selected, hour, heatOn, activePoint, on
     bold.textContent = `Mile ${miles(activePoint.mile)} · ${RISK_LABELS[activePoint.risk] ?? 'Unknown'}`;
     const line = document.createElement('div');
     line.textContent = `ETA ${formatTime(activePoint.eta, plan.origin.timezone, { timeZoneName: 'short' })}`;
+    body.className = 'checkpoint-popup';
     body.append(bold, line);
+    if (activePoint.weather) {
+      const conditions = document.createElement('div');
+      const {wind_mph, rain_in_per_hour, snow_in_per_hour} = activePoint.weather;
+      conditions.textContent = `Wind ${wind_mph.toFixed(1)} mph · Rain ${rain_in_per_hour.toFixed(2)} in/h · Snow ${snow_in_per_hour.toFixed(2)} in/h`;
+      body.append(conditions);
+    }
     L.popup().setLatLng(latLng(activePoint.coordinates)).setContent(body).openOn(map);
   }, [activePoint, plan]);
 

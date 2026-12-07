@@ -137,7 +137,9 @@ function App() {
       setPoint(null);
       setHour(0);
     } catch (reason) {
-      if (!request.signal.aborted) setError(reason.message || 'Could not connect to the planner.');
+      if (!request.signal.aborted) setError(reason instanceof TypeError
+        ? 'Could not reach the planner. Check your connection and select Compare routes to retry.'
+        : reason.message || 'Could not plan your trip.');
     } finally {
       if (controller.current === request) setBusy(false);
     }

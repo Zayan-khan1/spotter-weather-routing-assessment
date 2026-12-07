@@ -103,8 +103,11 @@ export default function RouteMap({ plan, selected, hour, heatOn, activePoint, on
   }, [plan, hour, heatOn]);
 
   useEffect(() => {
-    if (!activePoint || !plan) return;
     const { map } = state.current;
+    if (!activePoint || !plan) {
+      map.closePopup();
+      return;
+    }
     const body = document.createElement('div');
     const bold = document.createElement('strong');
     bold.textContent = `Mile ${miles(activePoint.mile)} · ${RISK_LABELS[activePoint.risk] ?? 'Unknown'}`;

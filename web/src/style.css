@@ -177,6 +177,11 @@ form label small { margin-left: 4px; color: var(--muted); font-size: .66rem; fon
 .inline-note, .warning { margin-top: 11px; }
 .warning { display: flex; align-items: start; gap: 7px; }
 .option-list { display: grid; gap: 7px; margin-top: 9px; }
+@media (min-width: 761px) {
+  .options-col { align-self: stretch; }
+  .compare { display: flex; flex-direction: column; }
+  .option-list { flex: 1; }
+}
 .option {
   position: relative;
   display: block;

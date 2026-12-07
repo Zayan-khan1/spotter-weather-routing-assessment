@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: spotter-weather-route
+    runtime: python
+    plan: free
+    buildCommand: npm --prefix web ci && npm --prefix web run build && pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: gunicorn weatherroute.wsgi --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 75
+    healthCheckPath: /api/health/
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_TRUST_HTTPS_PROXY
+        value: "1"
+      - key: PYTHON_VERSION
+        value: "3.12.12"
+      - key: NODE_VERSION
+        value: "22.22.0"

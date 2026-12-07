@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, CloudSun, Flag, Layers3, MapPin, Route as RouteIcon,
+  ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, CloudSun, Flag, Layers3, MapPin,
   ShieldAlert, ShieldCheck, Truck,
 } from 'lucide-react';
 import RouteMap from './RouteMap';
@@ -18,22 +18,27 @@ function RiskBadge({ level }) {
 }
 
 function TripForm({ form, update, onSubmit, busy }) {
-  return <section className="card form-card" aria-labelledby="form-title">
-    <div className="section-title"><span className="heading-icon"><RouteIcon size={19}/></span>
-      <div><h2 id="form-title">Trip details</h2></div></div>
+  return <section className="card form-card" aria-label="Trip details">
     <form onSubmit={onSubmit}>
-      <label htmlFor="origin">Origin</label>
-      <div className="input-icon"><MapPin size={17}/><input id="origin" required maxLength={100} value={form.origin}
-        placeholder="City, region or postal code" onChange={e => update('origin',e.target.value)}/></div>
-      <label htmlFor="destination">Destination</label>
-      <div className="input-icon"><Flag size={17}/><input id="destination" required maxLength={100} value={form.destination}
-        placeholder="City, region or postal code" onChange={e => update('destination',e.target.value)}/></div>
-      <label htmlFor="departure">Departure</label>
-      <input id="departure" type="datetime-local" required value={form.departure} onChange={e => update('departure',e.target.value)}/>
-      <p className="field-hint">Local time at origin</p>
-      <label htmlFor="load">Load weight</label>
-      <div className="input-suffix"><input id="load" type="number" min="0" step="any" required value={form.load_lb}
-        onChange={e => update('load_lb',e.target.value)} /><span>lb</span></div>
+      <div className="trip-field">
+        <label htmlFor="origin">Origin</label>
+        <div className="input-icon"><MapPin size={17}/><input id="origin" required maxLength={100} value={form.origin}
+          placeholder="City, region or postal code" onChange={e => update('origin',e.target.value)}/></div>
+      </div>
+      <div className="trip-field">
+        <label htmlFor="destination">Destination</label>
+        <div className="input-icon"><Flag size={17}/><input id="destination" required maxLength={100} value={form.destination}
+          placeholder="City, region or postal code" onChange={e => update('destination',e.target.value)}/></div>
+      </div>
+      <div className="trip-field">
+        <label htmlFor="departure">Departure <small>Origin time</small></label>
+        <input id="departure" type="datetime-local" required value={form.departure} onChange={e => update('departure',e.target.value)}/>
+      </div>
+      <div className="trip-field">
+        <label htmlFor="load">Load weight</label>
+        <div className="input-suffix"><input id="load" type="number" min="0" step="any" required value={form.load_lb}
+          onChange={e => update('load_lb',e.target.value)} /><span>lb</span></div>
+      </div>
       <fieldset className="interval"><legend>Checkpoint spacing</legend>
         <div className="segmented">{[10,25,50].map(value => (
           <label key={value}><input type="radio" name="spacing" checked={form.interval_miles === value}
@@ -118,7 +123,7 @@ function Forecast({ plan, enabled, onToggle, hour, setHour }) {
       <div className="timeline-track">
         <label className="sr" htmlFor="forecast-hour">Forecast hour</label>
         <div className="forecast-band" aria-hidden="true">{hourlyRisk.map((level,index) =>
-          <span key={index} style={{background:RISK_COLORS[level] ?? '#d3dbe4'}} />)}</div>
+          <span key={index} style={{background:RISK_COLORS[level] ?? '#33455a'}} />)}</div>
         <input id="forecast-hour" disabled={!plan} type="range" min={MIN_HOUR} max={MAX_HOUR} step={1} value={hour}
           onChange={e => setHour(Number(e.target.value))} aria-valuetext={`+${hour} hours`}/>
         <div className="slider-labels"><span>Now</span><span>12h</span><span>24h</span><span>36h</span><span>48h</span></div>
@@ -241,7 +246,7 @@ function App() {
         </details>
       </div>
       <div className="main-grid">
-        <div className="left-col">
+        <div className="trip-controls">
           <TripForm form={form} update={update} onSubmit={event => {event.preventDefault(); submit(form);}} busy={busy}/>
           {error && <div role="alert" className="form-error">{error}{plan && <span>The map still shows the previous trip.</span>}</div>}
         </div>

@@ -1,6 +1,6 @@
 export const RISK_LABELS = ['Low', 'Moderate', 'High', 'Severe', 'No travel'];
-export const RISK_COLORS = ['#15956f', '#c18412', '#db5f23', '#c33e51', '#7636a8'];
-export const UNKNOWN_COLOR = '#64748b';
+export const RISK_COLORS = ['#54d6a6', '#f2c262', '#ff966c', '#fb7892', '#c69afa'];
+export const UNKNOWN_COLOR = '#9aaabd';
 
 export function formatTime(value, timezone, options = {}) {
   return new Intl.DateTimeFormat('en-US', {
